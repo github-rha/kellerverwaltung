@@ -6,6 +6,7 @@
 		loadClaudeApiKey,
 		loadSettings,
 		isConfigured,
+		isValidRepo,
 		saveClaudeApiKey,
 		saveSettings
 	} from '$lib/data/settings'
@@ -50,6 +51,10 @@
 		}
 		if (pat.trim() && !repo.trim()) {
 			error = 'Repo required when PAT is set'
+			return
+		}
+		if (repo.trim() && !isValidRepo(repo)) {
+			error = 'Repository must be in the form owner/repo'
 			return
 		}
 		await saveSettings({ repo: repo.trim(), pat: pat.trim() })

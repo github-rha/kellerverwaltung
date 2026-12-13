@@ -12,6 +12,12 @@ export function isConfigured(settings: SyncSettings): boolean {
 	return settings.repo.trim().length > 0 && settings.pat.trim().length > 0
 }
 
+// GitHub owner/repo names: no slashes, dots-only segments or other path tricks
+// that could point the PAT at a different API endpoint.
+export function isValidRepo(repo: string): boolean {
+	return /^[A-Za-z0-9-]+\/(?!\.{1,2}$)[A-Za-z0-9._-]+$/.test(repo.trim())
+}
+
 export async function loadSettings(): Promise<SyncSettings> {
 	const [repo, pat] = await Promise.all([get<string>(REPO_KEY), get<string>(PAT_KEY)])
 	return { repo: repo ?? '', pat: pat ?? '' }

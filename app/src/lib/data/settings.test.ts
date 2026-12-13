@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { clear } from 'idb-keyval'
 import {
 	isConfigured,
+	isValidRepo,
 	loadClaudeApiKey,
 	loadSettings,
 	saveClaudeApiKey,
@@ -44,5 +45,17 @@ describe('claude api key', () => {
 	it('roundtrips the key', async () => {
 		await saveClaudeApiKey('sk-ant-abc123')
 		expect(await loadClaudeApiKey()).toBe('sk-ant-abc123')
+	})
+})
+
+describe('isValidRepo', () => {
+	it('accepts owner/repo names', () => {
+		expect(isValidRepo('octo-cat/my.cellar_data')).toBe(true)
+	})
+
+	it('rejects values that are not exactly owner/repo', () => {
+		for (const repo of ['cellar', 'a/b/c', 'owner/..', '../x', 'owner/repo?x=1', 'own er/repo']) {
+			expect(isValidRepo(repo)).toBe(false)
+		}
 	})
 })
