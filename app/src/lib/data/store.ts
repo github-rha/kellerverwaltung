@@ -15,18 +15,28 @@ function uuid(): string {
 }
 
 let cellar: Cellar = { schemaVersion: 1, wines: [] }
+let loaded = false
 
 export const cellarStore = writable<Cellar>(cellar)
 
 export async function initStore(): Promise<void> {
 	cellar = await loadCellar()
+	loaded = true
 	cellarStore.set(cellar)
 	await loadSyncState()
 }
 
 export async function reloadStore(): Promise<void> {
 	cellar = await loadCellar()
+	loaded = true
 	cellarStore.set(cellar)
+}
+
+// Pages reached by a full page load (e.g. /wine/new after an app update) start
+// with the empty in-memory cellar. Every mutation must load the stored cellar
+// first, or saving would overwrite it with only the new change.
+export async function ensureLoaded(): Promise<void> {
+	if (!loaded) await reloadStore()
 }
 
 async function persist(): Promise<void> {
@@ -49,6 +59,7 @@ export interface CreateWineInput {
 }
 
 export async function createWine(input: CreateWineInput): Promise<WineEntry> {
+	await ensureLoaded()
 	const entry: WineEntry = {
 		id: uuid(),
 		type: input.type,
@@ -73,6 +84,7 @@ export async function updateWine(
 	id: string,
 	updates: Partial<Omit<WineEntry, 'id' | 'producerKey' | 'addedAt'>>
 ): Promise<void> {
+	await ensureLoaded()
 	const index = cellar.wines.findIndex((w) => w.id === id)
 	if (index === -1) throw new Error(`Wine not found: ${id}`)
 
@@ -91,6 +103,7 @@ export async function updateWine(
 }
 
 export async function deleteWine(id: string): Promise<void> {
+	await ensureLoaded()
 	const wine = cellar.wines.find((w) => w.id === id)
 	if (wine?.photoRef) {
 		await deletePhoto(id)
@@ -100,6 +113,7 @@ export async function deleteWine(id: string): Promise<void> {
 }
 
 export async function adjustCount(id: string, delta: number): Promise<void> {
+	await ensureLoaded()
 	const index = cellar.wines.findIndex((w) => w.id === id)
 	if (index === -1) throw new Error(`Wine not found: ${id}`)
 
@@ -144,6 +158,7 @@ export async function importWines(
 	duplicateMode: 'skip' | 'overwrite'
 ): Promise<void> {
 	if (entries.length === 0) return
+	await ensureLoaded()
 
 	const now = new Date().toISOString()
 

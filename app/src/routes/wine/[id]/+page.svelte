@@ -2,14 +2,24 @@
 	import { page } from '$app/state'
 	import { goto } from '$app/navigation'
 	import { resolve } from '$app/paths'
-	import { untrack } from 'svelte'
+	import { onMount, untrack } from 'svelte'
 	import WineForm from '#lib/components/WineForm.svelte'
 	import { loadPhoto } from '#lib/data/persist.ts'
-	import { cellarStore, adjustCount, updateWine, deleteWine } from '#lib/data/store.ts'
+	import {
+		cellarStore,
+		adjustCount,
+		updateWine,
+		deleteWine,
+		ensureLoaded
+	} from '#lib/data/store.ts'
 	import type { WineType } from '#lib/data/types.ts'
 
 	let id = $derived(page.params.id)
 	let wine = $derived($cellarStore.wines.find((w) => w.id === id))
+
+	onMount(() => {
+		ensureLoaded()
+	})
 
 	let mode: 'view' | 'edit' = $state('view')
 	let error = $state('')

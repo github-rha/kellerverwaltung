@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { clear } from 'idb-keyval'
 import {
 	adjustCount,
@@ -137,5 +137,35 @@ describe('getTotalBottles', () => {
 		await createWine({ ...sampleInput, bottles: 6 })
 		await createWine({ ...sampleInput, bottles: 4 })
 		expect(getTotalBottles()).toBe(10)
+	})
+})
+
+describe('store on a fresh page load', () => {
+	async function freshStore() {
+		vi.resetModules()
+		return import('./store')
+	}
+
+	it('keeps existing wines when a wine is added before the list was loaded', async () => {
+		await createWine(sampleInput)
+		const store = await freshStore()
+
+		await store.createWine({ ...sampleInput, name: 'Second' })
+
+		const { loadCellar } = await import('./persist')
+		const names = (await loadCellar()).wines.map((w) => w.name)
+		expect(names).toEqual(['Riesling Trocken', 'Second'])
+	})
+
+	it('adjusts the count of a stored wine before the list was loaded', async () => {
+		const wine = await createWine(sampleInput)
+		const store = await freshStore()
+
+		await store.adjustCount(wine.id, -1)
+
+		const { loadCellar } = await import('./persist')
+		const wines = (await loadCellar()).wines
+		expect(wines).toHaveLength(1)
+		expect(wines[0].bottles).toBe(5)
 	})
 })
