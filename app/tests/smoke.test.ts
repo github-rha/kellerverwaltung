@@ -79,3 +79,11 @@ test('edit wine and see changes', async ({ page }) => {
 
 	await expect(page.getByText('Updated Name')).toBeVisible()
 })
+
+test('registers the service worker for offline use', async ({ page }) => {
+	const scriptURL = await page.evaluate(async () => {
+		const reg = await navigator.serviceWorker.ready
+		return reg.active?.scriptURL ?? ''
+	})
+	expect(scriptURL).toMatch(/\/sw\.js$/)
+})
