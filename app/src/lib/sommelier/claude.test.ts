@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { runSommelierQuery } from './claude'
-import type { WineEntry } from '$lib/data/types'
+import type { WineEntry } from '#lib/data/types.ts'
 
 function makeWine(overrides: Partial<WineEntry> = {}): WineEntry {
 	return {

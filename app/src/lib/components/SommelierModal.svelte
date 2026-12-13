@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths'
-	import type { WineEntry } from '$lib/data/types'
-	import { runSommelierQuery, type SommelierRecommendation } from '$lib/sommelier/claude'
+	import type { WineEntry } from '#lib/data/types.ts'
+	import { runSommelierQuery, type SommelierRecommendation } from '#lib/sommelier/claude.ts'
 
 	interface Props {
 		wines: WineEntry[]
@@ -162,7 +162,7 @@
 					<li>
 						{#if wineId}
 							<a
-								href={resolve(`/wine/${wineId}`)}
+								href={resolve('/wine/[id]', { id: wineId })}
 								class="block rounded-lg border border-gray-200 px-3 py-2.5 active:bg-gray-50"
 							>
 								{@render recContent()}

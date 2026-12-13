@@ -1,4 +1,4 @@
-import type { WineType } from '$lib/data/types'
+import type { WineType } from '#lib/data/types.ts'
 
 export interface OcrResult {
 	text: string

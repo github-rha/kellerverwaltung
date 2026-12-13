@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { WineType } from '$lib/data/types'
-	import { COUNTRIES } from '$lib/data/countries'
+	import type { WineType } from '#lib/data/types.ts'
+	import { COUNTRIES } from '#lib/data/countries.ts'
 
 	interface Props {
 		type: WineType

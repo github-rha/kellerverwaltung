@@ -2,9 +2,9 @@
 	import { onMount } from 'svelte'
 	import { goto } from '$app/navigation'
 	import { resolve } from '$app/paths'
-	import { parseCSV } from '$lib/data/csv'
-	import type { ParsedRow } from '$lib/data/csv'
-	import { cellarStore, importWines, initStore } from '$lib/data/store'
+	import { parseCSV } from '#lib/data/csv.ts'
+	import type { ParsedRow } from '#lib/data/csv.ts'
+	import { cellarStore, importWines, initStore } from '#lib/data/store.ts'
 
 	let rows: ParsedRow[] = $state([])
 	let duplicateMode: 'skip' | 'overwrite' = $state('skip')

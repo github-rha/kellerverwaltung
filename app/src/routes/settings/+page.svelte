@@ -9,10 +9,10 @@
 		isValidRepo,
 		saveClaudeApiKey,
 		saveSettings
-	} from '$lib/data/settings'
-	import { cellarStore, initStore } from '$lib/data/store'
-	import { exportText } from '$lib/data/export'
-	import { pushInventory, forcePull } from '$lib/data/sync'
+	} from '#lib/data/settings.ts'
+	import { cellarStore, initStore } from '#lib/data/store.ts'
+	import { exportText } from '#lib/data/export.ts'
+	import { pushInventory, forcePull } from '#lib/data/sync.ts'
 
 	let repo = $state('')
 	let pat = $state('')

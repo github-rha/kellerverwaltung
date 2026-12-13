@@ -1,4 +1,4 @@
-import type { WineEntry } from '$lib/data/types'
+import type { WineEntry } from '#lib/data/types.ts'
 
 export interface SommelierRecommendation {
 	producer: string

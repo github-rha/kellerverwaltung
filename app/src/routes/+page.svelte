@@ -1,24 +1,24 @@
 <script lang="ts">
 	import { onMount } from 'svelte'
-	import { page } from '$app/stores'
+	import { page } from '$app/state'
 	import { resolve } from '$app/paths'
-	import WineList from '$lib/components/WineList.svelte'
-	import { cellarStore, initStore } from '$lib/data/store'
-	import { unsyncedStore, loadOnboarded, markOnboarded } from '$lib/data/persist'
+	import WineList from '#lib/components/WineList.svelte'
+	import { cellarStore, initStore } from '#lib/data/store.ts'
+	import { unsyncedStore, loadOnboarded, markOnboarded } from '#lib/data/persist.ts'
 	import {
 		filterByType,
 		filterByProducer,
 		filterByCountry,
 		filterByBottleCount,
 		sortWines
-	} from '$lib/data/filter-sort'
-	import type { SortOption, BottleFilter } from '$lib/data/filter-sort'
-	import type { WineType } from '$lib/data/types'
-	import { loadSessionFilters, saveSessionFilters } from '$lib/data/session-filters'
-	import { isConfigured, loadSettings, loadClaudeApiKey } from '$lib/data/settings'
-	import type { SyncSettings } from '$lib/data/settings'
-	import { push } from '$lib/data/sync'
-	import SommelierModal from '$lib/components/SommelierModal.svelte'
+	} from '#lib/data/filter-sort.ts'
+	import type { SortOption, BottleFilter } from '#lib/data/filter-sort.ts'
+	import type { WineType } from '#lib/data/types.ts'
+	import { loadSessionFilters, saveSessionFilters } from '#lib/data/session-filters.ts'
+	import { isConfigured, loadSettings, loadClaudeApiKey } from '#lib/data/settings.ts'
+	import type { SyncSettings } from '#lib/data/settings.ts'
+	import { push } from '#lib/data/sync.ts'
+	import SommelierModal from '#lib/components/SommelierModal.svelte'
 
 	let ready = $state(false)
 	let showOnboarding = $state(false)
@@ -68,7 +68,7 @@
 		}
 
 		// URL params override session filters (e.g. "More from this producer" links)
-		const params = $page.url.searchParams
+		const params = page.url.searchParams
 		const typeParam = params.get('type')
 		if (typeParam && ['red', 'rose', 'white', 'sparkling', 'dessert'].includes(typeParam)) {
 			activeType = typeParam as WineType

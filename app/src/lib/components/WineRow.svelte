@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths'
-	import type { WineEntry } from '$lib/data/types'
+	import type { WineEntry } from '#lib/data/types.ts'
 
 	let { wine }: { wine: WineEntry } = $props()
 </script>

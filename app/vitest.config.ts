@@ -5,10 +5,5 @@ export default defineConfig({
 		environment: 'jsdom',
 		include: ['src/**/*.test.ts'],
 		setupFiles: ['src/test-setup.ts']
-	},
-	resolve: {
-		alias: {
-			$lib: new URL('./src/lib', import.meta.url).pathname
-		}
 	}
 })

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { WineEntry } from '$lib/data/types'
+	import type { WineEntry } from '#lib/data/types.ts'
 	import WineRow from './WineRow.svelte'
 
 	let { wines, filtered = false }: { wines: WineEntry[]; filtered?: boolean } = $props()
