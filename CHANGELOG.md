@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.1.1 — Offline support actually enabled (2026-12-13)
+
+### Fixed
+
+- The service worker is now registered; before, `sw.js` was built but never loaded, so the installed app could not cold-start offline
+
 ## v1.1.0 — Faster sync, dependency upgrades, Claude 5.5 models (2026-12-13)
 
 ### Changed

@@ -203,6 +203,13 @@ Plan: `docs/plan/v1.0.0-sommelier-tool-use-tap-feedback.md`
 
 Plan: `docs/plan/v1.1.0-dependency-upgrades.md`
 
+## v1.1.1 — Register the service worker ✓
+
+- `sw.js` is registered from the root layout, so the installed PWA starts
+  offline (it was built but never registered before)
+
+Plan: `docs/plan/v1.1.1-register-service-worker.md`
+
 ## Future (unscheduled)
 
 - Onboarding: first-run screen when sync is unconfigured, with instructions for
