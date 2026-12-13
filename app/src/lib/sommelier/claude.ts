@@ -14,7 +14,7 @@ export interface SommelierResult {
 }
 
 const API_URL = 'https://api.anthropic.com/v1/messages'
-const MODEL = 'claude-opus-4-8'
+const MODEL = 'claude-opus-5-5'
 
 const SYSTEM = `You are an expert sommelier advising a wine enthusiast with a western/central European palate.
 
@@ -27,13 +27,14 @@ Your task:
 4. Include exactly one "Querschläger" — an unconventional, unexpected choice that could work surprisingly well. Place it somewhere in the middle of the list (not position 1 or 2). Mark it with querschlaeger=true.
 5. For each recommendation, provide a concise one-line reason explaining why it pairs well.
 
-Use the provide_recommendations tool to return the result.`
+Always return the result by calling the provide_recommendations tool, never as plain text.`
 
 const TOOL_NAME = 'provide_recommendations'
 
 const TOOL = {
 	name: TOOL_NAME,
 	description: 'Return the ranked list of wine pairing recommendations from the cellar.',
+	strict: true,
 	input_schema: {
 		type: 'object',
 		properties: {
@@ -49,11 +50,13 @@ const TOOL = {
 						querschlaeger: { type: 'boolean' },
 						drinkNow: { type: 'boolean' }
 					},
-					required: ['producer', 'name', 'vintage', 'reason', 'querschlaeger', 'drinkNow']
+					required: ['producer', 'name', 'vintage', 'reason', 'querschlaeger', 'drinkNow'],
+					additionalProperties: false
 				}
 			}
 		},
-		required: ['recommendations']
+		required: ['recommendations'],
+		additionalProperties: false
 	}
 }
 
@@ -80,14 +83,19 @@ export async function runSommelierQuery(
 			'x-api-key': apiKey,
 			'anthropic-version': '2023-06-01',
 			'anthropic-dangerous-direct-browser-access': 'true',
+			// Re-runs a safety-classifier decline on a fallback model in the same call
+			'anthropic-beta': 'server-side-fallback-2026-07-01',
 			'content-type': 'application/json'
 		},
 		body: JSON.stringify({
 			model: MODEL,
-			max_tokens: 4096,
+			max_tokens: 16000,
+			output_config: { effort: 'medium' },
+			fallbacks: 'default',
 			system: SYSTEM,
 			tools: [TOOL],
-			tool_choice: { type: 'tool', name: TOOL_NAME },
+			// Opus 5.5 rejects forced tool_choice; the system prompt and strict schema steer it
+			tool_choice: { type: 'auto' },
 			messages: [
 				{
 					role: 'user',

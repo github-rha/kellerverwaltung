@@ -132,7 +132,7 @@ describe('runSommelierQuery', () => {
 		)
 	})
 
-	it('sends request with correct headers, model, and forced tool choice', async () => {
+	it('sends request with correct headers, model, and strict tool', async () => {
 		const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(toolUseResponse(mockResponse))
 
 		await runSommelierQuery('salad', [makeWine()], 'my-api-key')
@@ -142,8 +142,9 @@ describe('runSommelierQuery', () => {
 		const headers = opts!.headers as Record<string, string>
 		expect(headers['x-api-key']).toBe('my-api-key')
 		const body = JSON.parse(opts!.body as string)
-		expect(body.model).toBe('claude-opus-4-8')
-		expect(body.tool_choice).toEqual({ type: 'tool', name: 'provide_recommendations' })
+		expect(body.model).toBe('claude-opus-5-5')
+		expect(body.tool_choice).toEqual({ type: 'auto' })
+		expect(body.tools[0].strict).toBe(true)
 		expect(body.tools[0].name).toBe('provide_recommendations')
 	})
 })

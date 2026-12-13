@@ -9,7 +9,7 @@ export interface OcrResult {
 const WINE_TYPES: readonly WineType[] = ['red', 'white', 'sparkling', 'dessert', 'rose']
 
 const API_URL = 'https://api.anthropic.com/v1/messages'
-const MODEL = 'claude-haiku-4-5-20251001'
+const MODEL = 'claude-haiku-5-5'
 const SYSTEM = `You are a wine label reader. Extract:
 - producer: winery or producer name
 - name: wine name or cuvée
@@ -55,6 +55,9 @@ export async function runClaudeOcr(blob: Blob, apiKey: string): Promise<OcrResul
 		body: JSON.stringify({
 			model: MODEL,
 			max_tokens: 256,
+			// Haiku 5.5 thinks by default; a label read doesn't need it and the
+			// thinking tokens would eat the small max_tokens budget
+			thinking: { type: 'disabled' },
 			system: SYSTEM,
 			messages: [
 				{
@@ -72,7 +75,8 @@ export async function runClaudeOcr(blob: Blob, apiKey: string): Promise<OcrResul
 		throw new Error(`Claude API error ${res.status}: ${body}`)
 	}
 	const json = await res.json()
-	const rawText: string = json.content?.[0]?.text ?? ''
+	const rawText: string =
+		json.content?.find((c: { type?: string }) => c.type === 'text')?.text ?? ''
 	const match = rawText.match(/\{[\s\S]*\}/)
 	let fields: Record<string, string> = {}
 	try {
