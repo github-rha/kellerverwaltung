@@ -15,7 +15,8 @@
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"test:e2e": "playwright test",
-		"validate:schema": "node scripts/validate-schema.mjs"
+		"validate:schema": "node scripts/validate-schema.mjs",
+		"gen:validator": "node scripts/build-validator.mjs"
 	},
 	"dependencies": {
 		"@huggingface/transformers": "^3.8.1",

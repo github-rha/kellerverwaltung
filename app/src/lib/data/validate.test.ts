@@ -1,4 +1,6 @@
+import { readFileSync } from 'fs'
 import { describe, expect, it } from 'vitest'
+import { generate, outPath } from '../../../scripts/build-validator.mjs'
 import type { Cellar } from './types'
 import { validate } from './validate'
 
@@ -47,5 +49,19 @@ describe('validate', () => {
 	it('rejects negative bottle count', () => {
 		const result = validate(validCellar({ bottles: -1 }))
 		expect(result.valid).toBe(false)
+	})
+})
+
+describe('generated validator', () => {
+	it('matches the current schema (run npm run gen:validator if this fails)', () => {
+		expect(readFileSync(outPath, 'utf8')).toBe(generate())
+	})
+
+	it('rejects an addedAt that is not a date-time', () => {
+		expect(validate(validCellar({ addedAt: 'yesterday' })).valid).toBe(false)
+	})
+
+	it('rejects an id that is not a uuid', () => {
+		expect(validate(validCellar({ id: '../etc' })).valid).toBe(false)
 	})
 })
