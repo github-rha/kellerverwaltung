@@ -210,6 +210,13 @@ Plan: `docs/plan/v1.1.0-dependency-upgrades.md`
 
 Plan: `docs/plan/v1.1.1-register-service-worker.md`
 
+## v1.1.2 — Store load guard ✓
+
+- Fix: adding a wine on a freshly loaded page wiped the cellar; every
+  mutation now loads the stored cellar first
+
+Plan: `docs/plan/v1.1.2-store-load-guard.md`
+
 ## Future (unscheduled)
 
 - Onboarding: first-run screen when sync is unconfigured, with instructions for

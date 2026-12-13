@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.1.2 — Fix wine list wiped when adding a wine (2026-12-13)
+
+### Fixed
+
+- Adding a wine on a page that was loaded fresh (e.g. iOS restoring the app on the add-wine page, or a reload after an update) replaced the whole cellar with just the new wine. Every change now loads the stored cellar first
+- Wine detail page no longer shows "not found" when it is the first page loaded
+
 ## v1.1.1 — Offline support actually enabled (2026-12-13)
 
 ### Fixed
