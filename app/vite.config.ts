@@ -7,9 +7,6 @@ export default defineConfig({
 	worker: {
 		format: 'es'
 	},
-	optimizeDeps: {
-		exclude: ['tesseract.js', '@huggingface/transformers']
-	},
 	plugins: [
 		tailwindcss(),
 		sveltekit(),
