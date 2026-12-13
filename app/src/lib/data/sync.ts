@@ -55,6 +55,19 @@ export function looksLikeAvif(bytes: Uint8Array): boolean {
 	)
 }
 
+// Git blob SHA-1, matching the `sha` GitHub reports for a file. Lets sync skip
+// photos whose content is unchanged. Returns null where SubtleCrypto is
+// unavailable (non-secure context), which forces a transfer.
+export async function gitBlobSha(bytes: Uint8Array): Promise<string | null> {
+	if (!globalThis.crypto?.subtle) return null
+	const header = new TextEncoder().encode(`blob ${bytes.length}\0`)
+	const data = new Uint8Array(header.length + bytes.length)
+	data.set(header)
+	data.set(bytes, header.length)
+	const digest = await crypto.subtle.digest('SHA-1', data)
+	return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')
+}
+
 // --- GitHub API helpers ---
 
 function apiUrl(repo: string, path: string): string {
@@ -85,6 +98,18 @@ async function getFileMeta(repo: string, pat: string, path: string): Promise<Fil
 	return res.json() as Promise<FileMeta>
 }
 
+// One request for all photo SHAs instead of one GET per photo.
+async function listPhotoShas(repo: string, pat: string): Promise<Map<string, string>> {
+	const res = await fetch(apiUrl(repo, 'data/photos'), { headers: apiHeaders(pat) })
+	if (res.status === 404) return new Map()
+	if (!res.ok) {
+		const text = await res.text()
+		throw new SyncError(`GitHub API error ${res.status}: ${text}`)
+	}
+	const entries = (await res.json()) as { name: string; sha: string }[]
+	return new Map(entries.map((e) => [e.name, e.sha]))
+}
+
 async function putFile(
 	repo: string,
 	pat: string,
@@ -111,18 +136,22 @@ async function putFile(
 export async function push(settings: SyncSettings): Promise<void> {
 	const cellar = await loadCellar()
 
-	for (const wine of cellar.wines) {
-		if (!wine.photoRef) continue
+	const withPhotos = cellar.wines.filter((w) => w.photoRef)
+	const remoteShas = withPhotos.length
+		? await listPhotoShas(settings.repo, settings.pat)
+		: new Map<string, string>()
+	for (const wine of withPhotos) {
 		const buffer = await loadPhotoBuffer(wine.id)
 		if (!buffer) continue
-		const path = `data/photos/${wine.id}.avif`
-		const meta = await getFileMeta(settings.repo, settings.pat, path)
+		const name = `${wine.id}.avif`
+		const remoteSha = remoteShas.get(name) ?? null
+		if (remoteSha && remoteSha === (await gitBlobSha(new Uint8Array(buffer)))) continue
 		await putFile(
 			settings.repo,
 			settings.pat,
-			path,
+			`data/photos/${name}`,
 			encodeBuffer(buffer),
-			meta?.sha ?? null,
+			remoteSha,
 			'sync: update photo'
 		)
 	}
@@ -161,8 +190,15 @@ async function _pull(settings: SyncSettings): Promise<void> {
 	if (!result.valid) throw new SyncError(`Invalid remote cellar: ${result.errors}`)
 	const cellar = parsed as Cellar
 
-	for (const wine of cellar.wines) {
-		if (!wine.photoRef) continue
+	const withPhotos = cellar.wines.filter((w) => w.photoRef)
+	const remoteShas = withPhotos.length
+		? await listPhotoShas(settings.repo, settings.pat)
+		: new Map<string, string>()
+	for (const wine of withPhotos) {
+		const remoteSha = remoteShas.get(`${wine.id}.avif`)
+		if (!remoteSha) continue
+		const local = await loadPhotoBuffer(wine.id)
+		if (local && remoteSha === (await gitBlobSha(new Uint8Array(local)))) continue
 		const photoMeta = await getFileMeta(settings.repo, settings.pat, `data/photos/${wine.id}.avif`)
 		if (!photoMeta) continue
 		const photoBytes = decodeBase64ToBytes(photoMeta.content)
