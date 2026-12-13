@@ -1,5 +1,28 @@
 # Changelog
 
+## v1.1.0 — Faster sync, dependency upgrades, Claude 5.5 models (2026-12-13)
+
+### Changed
+
+- Sync only uploads/downloads photos whose content changed (git blob SHA comparison against one `data/photos` listing) instead of every photo on every sync
+- Sommelier model upgraded to `claude-opus-5-5` (auto tool choice with a strict tool schema, server-side refusal fallback); label OCR upgraded to `claude-haiku-5-5` with thinking disabled
+- SvelteKit 3, Vite 8, TypeScript 6, Vitest 4, `@vite-pwa/sveltekit` 2; `$lib` imports replaced by the `#lib` subpath import
+- Removed unused `tesseract.js` and `@huggingface/transformers`
+
+### Added
+
+- Netherlands in the country list
+
+### Security
+
+- CSP no longer allows `unsafe-eval`: the cellar schema validator is precompiled (`npm run gen:validator`); only `wasm-unsafe-eval` remains for the AVIF encoder
+- Settings rejects a repository value that is not plain `owner/repo`
+- `npm audit` reports 0 vulnerabilities
+
+### Fixed
+
+- CI pinned to `ubuntu-24.04`; `ubuntu-latest` (26.04) broke Playwright's WebKit install
+
 ## v1.0.1 — Security hardening (2026-06-28)
 
 ### Security

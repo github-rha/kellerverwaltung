@@ -191,6 +191,18 @@ Plan: `docs/plan/v1.0.0-sommelier-tool-use-tap-feedback.md`
 - Remote photos validated as AVIF before being stored on pull
 - Sommelier model upgraded to `claude-opus-4-8`
 
+## v1.1.0 — Faster sync, dependency upgrades, Claude 5.5 models ✓
+
+- Sync skips unchanged photos (SHA comparison) — sync time no longer grows
+  with the number of photographed wines
+- Netherlands added to the country list
+- CSP drops `unsafe-eval` (precompiled schema validator); repo setting
+  validated as `owner/repo`
+- Sommelier on `claude-opus-5-5`, label OCR on `claude-haiku-5-5`
+- SvelteKit 3 / Vite 8 / TypeScript 6 / Vitest 4; `npm audit` clean
+
+Plan: `docs/plan/v1.1.0-dependency-upgrades.md`
+
 ## Future (unscheduled)
 
 - Onboarding: first-run screen when sync is unconfigured, with instructions for
